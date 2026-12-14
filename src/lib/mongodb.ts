@@ -9,10 +9,18 @@ export function isMongoConfigured() {
 export async function getDatabase(): Promise<Db | null> {
   if (!isMongoConfigured()) return null;
 
-  if (!clientPromise) {
-    clientPromise = new MongoClient(process.env.MONGODB_URI as string).connect();
-  }
+  try {
+    if (!clientPromise) {
+      clientPromise = new MongoClient(process.env.MONGODB_URI as string, {
+        serverSelectionTimeoutMS: 5000,
+      }).connect();
+    }
 
-  const client = await clientPromise;
-  return client.db(process.env.MONGODB_DB_NAME || "product_management");
+    const client = await clientPromise;
+    return client.db(process.env.MONGODB_DB_NAME || "product_management");
+  } catch (error) {
+    console.error("MongoDB connection failed; using mock catalog", error);
+    clientPromise = null;
+    return null;
+  }
 }
