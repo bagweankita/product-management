@@ -147,3 +147,68 @@ button { cursor:pointer; }
 .ordersFooter a span { padding-left:5px; }
 @media (max-width:900px) { .topbar { grid-template-columns:auto 1fr auto auto; gap:14px; } .notificationButton span:last-child { display:none; } .grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .ordersContent { width:90%; } .ordersHero { padding-left:6%; padding-right:6%; } }
 @media (max-width:620px) { .topbar { height:auto; min-height:72px; grid-template-columns:1fr auto auto; padding:12px 20px; gap:12px; } .searchWrap { grid-row:2; grid-column:1 / -1; width:100%; } .notificationButton { grid-row:1; grid-column:3; padding:0 10px; } .ordersLink { grid-row:1; grid-column:2; } .hero { min-height:220px; margin:0 20px; align-items:flex-start; flex-direction:column; justify-content:center; gap:22px; } .hero h1 { font-size:42px; } .heroNote { margin:0; } .catalogSection { padding:28px 20px 50px; } .grid { grid-template-columns:1fr; } .imageWrap { height:280px; } .confirmation { margin-left:20px; margin-right:20px; } .formRow { grid-template-columns:1fr; } .modal { padding:24px 18px; } .ordersTopbar { height:68px; grid-template-columns:1fr auto; gap:12px; padding:0 20px; } .ordersNavLinks { grid-column:2; grid-row:1; } .ordersNavLinks a { padding:8px 12px; } .ordersShopLink { display:none; } .ordersBrand { font-size:14px; gap:7px; } .ordersBrand .brandMark { width:32px; height:32px; } .ordersHero { min-height:0; align-items:flex-start; flex-direction:column; gap:26px; padding:37px 24px 55px; } .ordersHero h1 { font-size:43px; } .ordersHeroCopy > p:last-child { font-size:12px; } .ordersHeroCard { width:100%; min-width:0; padding:17px 19px; } .ordersHeroCard > strong { font-size:45px; margin:10px 0 12px; } .ordersContent { width:calc(100% - 32px); margin-top:-24px; padding-bottom:36px; } .ordersStats { grid-template-columns:1fr 1fr; gap:8px; margin-bottom:34px; } .ordersStat { min-height:80px; gap:10px; padding:12px; } .statIcon { width:31px; height:31px; font-size:17px; border-radius:9px; } .ordersStat small { font-size:7px; } .ordersStat strong { font-size:16px; } .latestStat { grid-column:1 / -1; } .ordersSectionHeading h2 { font-size:29px; } .refreshOrders { height:34px; padding:0 10px; } .ordersToolbar { align-items:flex-start; flex-direction:column; gap:10px; } .ordersSearch { width:100%; } .orderCard { grid-template-columns:54px 1fr; gap:11px; padding:11px; } .orderArtwork { min-height:75px; } .orderArtwork svg { width:29px; height:29px; } .orderCardTop { gap:8px; } .orderCardTop h3 { font-size:17px; } .orderNumberLabel { font-size:7px; } .orderStatus { padding:6px 8px; font-size:8px; } .orderCardBottom { align-items:flex-end; gap:8px; margin-top:12px; padding-top:10px; } .orderCardMeta { gap:8px 12px; } .orderCardMeta > span { font-size:9px; } .orderAmount strong { font-size:13px; } .ordersFooter { align-items:flex-start; flex-direction:column; padding-top:17px; } }
+
+.topbar { grid-template-columns:1fr minmax(280px,520px) auto auto auto; }
+.authLink,.accountLink { height:40px; display:inline-flex; align-items:center; justify-content:center; border-radius:22px; text-decoration:none; white-space:nowrap; }
+.authLink { border:1px solid var(--line); background:white; color:var(--green); padding:0 16px; font-size:12px; font-weight:800; }
+.accountLink { width:40px; border:0; background:var(--green); color:white; font-weight:800; }
+.authPage { min-height:100vh; display:grid; place-items:center; padding:90px 20px 40px; background:radial-gradient(circle at 50% 0,#fbfcf7 0,#f4f3ee 55%,#ecebe4 100%); }
+.authBrand { position:absolute; left:5.5%; top:26px; display:flex; align-items:center; gap:10px; color:var(--ink); text-decoration:none; font-weight:800; font-size:18px; }
+.authCard { width:min(460px,100%); background:white; border:1px solid var(--line); border-radius:16px; padding:38px; box-shadow:0 24px 70px rgba(31,77,58,.09); }
+.authRegister { width:min(560px,100%); }
+.authCard h1 { margin:0; font:500 38px/1.05 Georgia,'Times New Roman',serif; letter-spacing:-.035em; }
+.authSubtitle { margin:12px 0 24px; color:var(--muted); font-size:14px; }
+.authCard form { display:flex; flex-direction:column; gap:14px; }
+.authCard label,.accountPanel label { display:flex; flex-direction:column; gap:7px; color:#555a54; font-size:12px; font-weight:800; }
+.authCard input,.accountPanel input { width:100%; height:46px; border:1px solid var(--line); border-radius:8px; background:#fbfbf8; padding:0 12px; outline:none; }
+.authCard input:focus,.accountPanel input:focus { border-color:var(--green); box-shadow:0 0 0 3px rgba(31,77,58,.08); }
+.authFormRow { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.authSubmit,.accountPrimary { border:0; border-radius:8px; background:var(--green); color:white; height:48px; padding:0 18px; font-weight:800; }
+.authSubmit:disabled { opacity:.65; }
+.authSwitch { margin:22px 0 0; text-align:center; color:var(--muted); font-size:13px; }
+.authSwitch a { color:var(--green); font-weight:800; }
+.authError { margin-bottom:14px; border:1px solid #efb7ac; border-radius:8px; background:#fff0ed; color:#9a2e20; padding:11px 13px; font-size:12px; }
+.accountPage { min-height:100vh; background:var(--cream); }
+.accountTopbar { height:78px; display:flex; align-items:center; justify-content:space-between; padding:0 6%; border-bottom:1px solid var(--line); background:rgba(244,243,238,.96); }
+.accountTopbar .authBrand { position:static; }
+.accountTopbar > div { display:flex; align-items:center; gap:18px; }
+.accountTopbar a,.accountTopbar button { border:0; background:none; color:var(--green); font-size:12px; font-weight:800; text-decoration:none; }
+.accountShell { width:min(1040px,88%); margin:0 auto; padding:58px 0 70px; }
+.accountHeader { display:flex; justify-content:space-between; align-items:center; padding-bottom:28px; border-bottom:1px solid var(--line); }
+.accountHeader h1 { margin:0; font:500 48px/1 Georgia,'Times New Roman',serif; }
+.accountAvatar { width:64px; height:64px; display:grid; place-items:center; border-radius:50%; background:var(--lime); color:var(--green); font:600 24px Georgia,'Times New Roman',serif; }
+.accountGrid { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:24px; }
+.accountPanel { display:flex; flex-direction:column; gap:14px; background:white; border:1px solid var(--line); border-radius:12px; padding:24px; }
+.accountPanel h2,.accountDanger h2 { margin:0 0 6px; font:500 24px Georgia,'Times New Roman',serif; }
+.accountPanel .accountPrimary { margin-top:4px; }
+.accountDanger { margin-top:18px; display:flex; justify-content:space-between; align-items:center; border:1px solid #ecc7bd; background:#fff7f4; border-radius:12px; padding:20px 24px; }
+.accountDanger p { margin:5px 0 0; color:#8a6259; font-size:12px; }
+.accountDanger button { border:1px solid #d99b8d; border-radius:8px; background:white; color:#9a3d2e; height:40px; padding:0 14px; font-weight:800; }
+.accountMessage { margin-top:18px; border:1px solid #bcd4b7; border-radius:8px; background:#eaf3e8; color:var(--green); padding:11px 13px; font-size:12px; }
+.accountLoading { display:grid; min-height:100vh; place-items:center; color:var(--muted); }
+.accountSignedOut { display:grid; place-items:center; padding:30px; }
+.accountSignedOut section { text-align:center; }
+.accountSignedOut h1 { max-width:620px; margin:0 0 24px; font:500 48px/1.05 Georgia,'Times New Roman',serif; }
+.accountActions { display:flex; justify-content:center; gap:10px; }
+.accountActions a { display:inline-flex; align-items:center; height:44px; border:1px solid var(--line); border-radius:22px; padding:0 18px; color:var(--green); font-size:12px; font-weight:800; text-decoration:none; }
+.accountActions .accountPrimary { border-color:var(--green); background:var(--green); color:white; }
+@media (max-width:900px) { .topbar { grid-template-columns:auto 1fr auto auto auto; } }
+@media (max-width:620px) {
+  .topbar { grid-template-columns:1fr auto auto auto; }
+  .authLink { grid-row:1; grid-column:2; height:36px; padding:0 10px; }
+  .accountLink { grid-row:1; grid-column:2; width:36px; height:36px; }
+  .ordersLink { grid-row:1; grid-column:3; }
+  .notificationButton { grid-row:1; grid-column:4; }
+  .authPage { padding:82px 16px 30px; }
+  .authCard,.authRegister { padding:28px 18px; }
+  .authCard h1 { font-size:32px; }
+  .authFormRow { grid-template-columns:1fr; }
+  .authBrand { left:20px; top:20px; }
+  .accountTopbar { height:68px; padding:0 20px; }
+  .accountShell { width:calc(100% - 32px); padding:38px 0 50px; }
+  .accountHeader h1 { font-size:36px; }
+  .accountAvatar { width:52px; height:52px; }
+  .accountGrid { grid-template-columns:1fr; }
+  .accountDanger { align-items:flex-start; flex-direction:column; gap:16px; }
+  .accountSignedOut h1 { font-size:38px; }
+}

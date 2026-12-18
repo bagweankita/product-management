@@ -91,7 +91,7 @@ export default function OrdersPage() {
           <Link href="/">Shop</Link>
           <Link href="/orders" aria-current="page" className="active">Orders</Link>
         </div>
-        <Link className="ordersShopLink" href="/">Continue shopping <span aria-hidden="true">↗</span></Link>
+        <Link className="ordersShopLink" href="/account">Manage account <span aria-hidden="true">↗</span></Link>
       </nav>
 
       <section className="ordersHero">

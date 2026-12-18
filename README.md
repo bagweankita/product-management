@@ -1,6 +1,6 @@
 # Nova Store
 
-A responsive ecommerce demo built for the Senior Full-Stack Developer practical assessment. It includes a Next.js storefront, MongoDB-backed product and order APIs, optional Elasticsearch search, browser notifications, and a Firebase Cloud Messaging backend.
+A responsive ecommerce demo built for the Senior Full-Stack Developer practical assessment. It includes a Next.js storefront, registration and login, account management, MongoDB-backed product and order APIs, optional Elasticsearch search, browser notifications, and a Firebase Cloud Messaging backend.
 
 **Live demo:** [product-management-nine-omega.vercel.app](https://product-management-nine-omega.vercel.app)
 
@@ -8,9 +8,12 @@ A responsive ecommerce demo built for the Senior Full-Stack Developer practical 
 
 - Product listing with responsive cards, loading, error, and empty states
 - Product search by name, category, and description
+- Registration and login with secure password hashing and HTTP-only session cookies
+- Account management for profile details and password changes
+- Account deletion and protected order history
 - Product and order persistence with MongoDB
-- Checkout form, server-side product/price lookup, validation, and unique order IDs
-- Public order history page at `/orders`, showing order summaries without customer contact details
+- Login-required checkout form, server-side product/price lookup, validation, and unique order IDs
+- Order history at `/orders`, showing only the signed-in user's order summaries
 - Browser notification after successful order placement when permission is granted
 - FCM backend and Android/iOS device-token registration endpoint
 - Explicit mock fallbacks when MongoDB, Elasticsearch, or Firebase is unavailable
@@ -34,7 +37,9 @@ npm run dev
 
 In Command Prompt or a Unix shell, use `copy .env.example .env.local` or `cp .env.example .env.local`, respectively.
 
-Open [http://localhost:3000](http://localhost:3000). Add your MongoDB connection string to `.env.local`:
+Open [http://localhost:3000](http://localhost:3000). Register for an account at `/register`, or sign in at `/login`.
+
+Add your MongoDB connection string to `.env.local`:
 
 ```env
 MONGODB_URI=mongodb+srv://<username>:<password>@<cluster-host>/product_management?retryWrites=true&w=majority
@@ -43,7 +48,7 @@ MONGODB_DB_NAME=product_management
 
 Do not commit `.env.local` or paste database credentials into source files or chat. `.env*` files are ignored by Git.
 
-If MongoDB is available and the `products` collection is empty, the app inserts the sample catalog. Without MongoDB, product listing and order creation use an explicit mock fallback; mock orders are not persisted.
+If MongoDB is available and the `products` collection is empty, the app inserts the sample catalog. Without MongoDB, product listing, accounts, sessions, and order creation use an explicit in-memory fallback; these records are not persisted across server restarts.
 
 ## Environment variables
 
@@ -65,7 +70,10 @@ For Vercel, add `MONGODB_URI` and `MONGODB_DB_NAME` in **Project Settings → En
 | Path | Description |
 |---|---|
 | `/` | Product catalog, search, checkout, and browser notification permission |
-| `/orders` | Order history from MongoDB, with search, refresh, and summary metrics |
+| `/register` | Create a new Nova Store account |
+| `/login` | Sign in to an existing account |
+| `/account` | View and update profile details, change password, sign out, or delete the account |
+| `/orders` | Signed-in user's order history, with search, refresh, and summary metrics |
 
 ## API
 
@@ -73,8 +81,15 @@ For Vercel, add `MONGODB_URI` and `MONGODB_DB_NAME` in **Project Settings → En
 |---|---|---|
 | `GET` | `/api/products` | Read products from MongoDB; seed the catalog when the collection is empty; sync products to Elasticsearch when configured |
 | `GET` | `/api/search?q=<term>` | Search via Elasticsearch when configured, otherwise search the MongoDB catalog |
-| `POST` | `/api/orders` | Validate customer details, retrieve the product and price server-side, save an order, and attempt FCM delivery |
-| `GET` | `/api/orders` | Fetch order summaries from MongoDB; customer contact details are excluded |
+| `POST` | `/api/auth/register` | Validate account details, create a user, and start an HTTP-only session |
+| `POST` | `/api/auth/login` | Validate credentials and start an HTTP-only session |
+| `GET` | `/api/auth/me` | Return the currently signed-in public user profile |
+| `POST` | `/api/auth/logout` | End the current session |
+| `PATCH` | `/api/auth/account` | Update the signed-in user's name or email |
+| `PUT` | `/api/auth/account` | Change the signed-in user's password |
+| `DELETE` | `/api/auth/account` | Delete the signed-in user and associated account data |
+| `POST` | `/api/orders` | Requires login; validate customer details, retrieve the product and price server-side, save an order, and attempt FCM delivery |
+| `GET` | `/api/orders` | Requires login; fetch only the signed-in user's order summaries |
 | `POST` | `/api/device-tokens` | Register an Android/iOS FCM token in MongoDB |
 
 ### Place an order
@@ -108,11 +123,13 @@ Use `"ios"` for iOS devices. Tokens are upserted into MongoDB's `device_tokens` 
 
 ## Data collections
 
+- `users`: account names, normalized emails, password hashes, and creation time
+- `sessions`: HTTP-only session tokens, associated user IDs, and expiry time
 - `products`: product catalog
-- `orders`: order IDs, product details, customer details, status, and creation time
+- `orders`: order IDs, owner user IDs, product details, customer details, status, and creation time
 - `device_tokens`: FCM registration tokens and platform
 
-The `GET /api/orders` endpoint is currently public and returns order summaries only. It does not expose customer name, email, phone, or address.
+Order queries require a valid session and filter by the signed-in user's ID. Returned order summaries do not expose customer name, email, phone, or address.
 
 ## Search integration
 
@@ -144,13 +161,23 @@ This repository contains the backend integration and token API, but no native An
 src/
   app/
     api/
+      auth/
+        account/route.ts
+        login/route.ts
+        logout/route.ts
+        me/route.ts
+        register/route.ts
       device-tokens/route.ts
       orders/route.ts
       products/route.ts
       search/route.ts
+    account/page.tsx
+    login/page.tsx
+    register/page.tsx
     orders/page.tsx
     page.tsx
   lib/
+    auth.ts
     catalog.ts
     mongodb.ts
     push.ts
@@ -167,6 +194,7 @@ npm run build
 ## Assessment status
 
 - Product listing, checkout, validation, order storage, and order history: implemented
+- Registration, login, sessions, profile management, password changes, and account deletion: implemented
 - MongoDB: live when `MONGODB_URI` is configured
 - Elasticsearch: integration and index synchronization implemented; requires an Elasticsearch service to run live
 - Browser notifications: implemented; requires browser permission

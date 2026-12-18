@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useState } from "react";
 import Image from "next/image";
 
 type Product = { id: string; name: string; description: string; price: number; category: string; image: string };
+type User = { id: string; name: string; email: string };
 
 export default function Home() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -14,6 +15,14 @@ export default function Home() {
   const [submitting, setSubmitting] = useState(false);
   const [confirmation, setConfirmation] = useState("");
   const [notificationStatus, setNotificationStatus] = useState("Enable notifications");
+  const [user, setUser] = useState<User | null>(null);
+
+  useEffect(() => {
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then((response) => response.json())
+      .then((data) => setUser(data.user))
+      .catch(() => setUser(null));
+  }, []);
 
   useEffect(() => {
     const timeout = window.setTimeout(async () => {
@@ -46,6 +55,14 @@ export default function Home() {
     if ("Notification" in window && Notification.permission === "granted") {
       new Notification("Order confirmed", { body: `Order ${orderId} was placed successfully.`, icon: "/favicon.ico" });
     }
+  }
+
+  function startCheckout(product: Product) {
+    if (!user) {
+      window.location.href = "/login";
+      return;
+    }
+    setSelected(product);
   }
 
   async function placeOrder(event: FormEvent<HTMLFormElement>) {
@@ -86,6 +103,11 @@ export default function Home() {
         <button className="brand" onClick={() => setSearch("")} aria-label="Home"><span className="brandMark">N</span><span>Nova Store</span></button>
         <div className="searchWrap"><span aria-hidden="true">⌕</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search products or categories" aria-label="Search products" />{search && <button className="clearSearch" onClick={() => setSearch("")} aria-label="Clear search">×</button>}</div>
         <a className="ordersLink" href="/orders">Orders</a>
+        {user ? (
+          <a className="accountLink" href="/account" aria-label="Manage account">{user.name.slice(0, 1).toUpperCase()}</a>
+        ) : (
+          <a className="authLink" href="/login">Sign in</a>
+        )}
         <button className="notificationButton" onClick={enableNotifications}><span aria-hidden="true">🔔</span><span>{notificationStatus}</span></button>
       </header>
 
@@ -107,7 +129,7 @@ export default function Home() {
           <div className="grid">{products.map((product) => (
             <article className="card" key={product.id}>
               <div className="imageWrap"><Image src={product.image} alt={product.name} width={900} height={700} sizes="(max-width: 620px) 100vw, (max-width: 900px) 50vw, 33vw" /><span>{product.category}</span></div>
-              <div className="cardBody"><h3>{product.name}</h3><p>{product.description}</p><div className="cardFooter"><strong>${product.price.toFixed(2)}</strong><button onClick={() => setSelected(product)}>Buy now <span>→</span></button></div></div>
+              <div className="cardBody"><h3>{product.name}</h3><p>{product.description}</p><div className="cardFooter"><strong>${product.price.toFixed(2)}</strong><button onClick={() => startCheckout(product)}>Buy now <span>→</span></button></div></div>
             </article>
           ))}</div>
         )}
@@ -120,8 +142,8 @@ export default function Home() {
             <p className="eyebrow">SECURE CHECKOUT</p><h2 id="checkoutTitle">Complete your order</h2>
             <div className="orderSummary"><Image src={selected.image} alt="" width={72} height={62} /><div><strong>{selected.name}</strong><span>{selected.category}</span></div><b>${selected.price.toFixed(2)}</b></div>
             <form onSubmit={placeOrder}>
-              <label>Full name<input name="name" required placeholder="Jane Smith" /></label>
-              <div className="formRow"><label>Email<input name="email" type="email" required placeholder="jane@example.com" /></label><label>Phone<input name="phone" type="tel" required placeholder="+1 555 0123" /></label></div>
+              <label>Full name<input name="name" required placeholder="Jane Smith" defaultValue={user?.name || ""} /></label>
+              <div className="formRow"><label>Email<input name="email" type="email" required placeholder="jane@example.com" defaultValue={user?.email || ""} /></label><label>Phone<input name="phone" type="tel" required placeholder="+1 555 0123" /></label></div>
               <label>Delivery address<textarea name="address" required placeholder="Street, city, postal code" /></label>
               <button className="placeOrder" type="submit" disabled={submitting}>{submitting ? "Processing..." : `Place order · $${selected.price.toFixed(2)}`}</button>
             </form>

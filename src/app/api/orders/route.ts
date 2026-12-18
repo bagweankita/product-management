@@ -3,6 +3,7 @@ import { randomUUID } from "crypto";
 import { getDatabase } from "@/lib/mongodb";
 import { sendPushToTokens } from "@/lib/push";
 import { getAllProducts } from "@/lib/search";
+import { getSessionUser } from "@/lib/auth";
 
 const memoryOrders: unknown[] = [];
 
@@ -12,12 +13,14 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 export async function GET() {
   try {
+    const user = await getSessionUser();
+    if (!user) return NextResponse.json({ error: "Please sign in to view your orders" }, { status: 401 });
     const db = await getDatabase();
     if (!db) {
-      return NextResponse.json({ error: "MongoDB is unavailable" }, { status: 503 });
+      return NextResponse.json({ orders: memoryOrders.filter((order) => isRecord(order) && order.userId === user.id), count: 0, source: "memory" });
     }
 
-    const orders = await db.collection("orders").find({}, {
+    const orders = await db.collection("orders").find({ userId: user.id }, {
       projection: {
         orderId: 1,
         productId: 1,
@@ -35,6 +38,8 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  const user = await getSessionUser();
+  if (!user) return NextResponse.json({ error: "Please sign in to place an order" }, { status: 401 });
   let body: unknown;
   try {
     body = await request.json();
@@ -69,6 +74,7 @@ export async function POST(request: NextRequest) {
     const orderId = `ORD-${randomUUID().slice(0, 8).toUpperCase()}`;
     const order = {
       orderId,
+      userId: user.id,
       productId: product.id,
       productName: product.name,
       price: product.price,
