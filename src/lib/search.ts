@@ -1,8 +1,20 @@
 import { Client } from "@elastic/elasticsearch";
-import { Product, products } from "./catalog";
+import { DEMO_STOCK_QUANTITY, products, type Product } from "./catalog";
 import { getDatabase } from "./mongodb";
 
 const index = process.env.ELASTICSEARCH_INDEX || "products";
+const mockInventory = new Map<string, number>(
+  products.map((product): [string, number] => [product.id, product.stockQuantity]),
+);
+let inventoryMigration: Promise<void> | null = null;
+
+export function decrementMockProductStock(productId: string): boolean {
+  const stockQuantity = mockInventory.get(productId);
+  if (stockQuantity === undefined || stockQuantity <= 0) return false;
+
+  mockInventory.set(productId, stockQuantity - 1);
+  return true;
+}
 
 function getClient() {
   if (!process.env.ELASTICSEARCH_URL) return null;
@@ -51,13 +63,33 @@ export async function indexProducts(items: Product[]): Promise<void> {
 export async function getAllProducts(): Promise<{ items: Product[]; source: "mongodb" | "mock" }> {
   const db = await getDatabase();
   if (db) {
-    const stored = await db.collection<Product>("products").find({}).toArray();
+    const collection = db.collection<Product>("products");
+    if (!inventoryMigration) {
+      inventoryMigration = collection
+        .updateMany(
+          { stockQuantity: { $exists: false } },
+          { $set: { stockQuantity: DEMO_STOCK_QUANTITY } },
+        )
+        .then(() => undefined)
+        .catch((error: unknown) => {
+          inventoryMigration = null;
+          throw error;
+        });
+    }
+    await inventoryMigration;
+    const stored = await collection.find({}).toArray();
     if (stored.length) return { items: stored, source: "mongodb" };
 
-    await db.collection<Product>("products").insertMany(products);
+    await collection.insertMany(products);
     return { items: products, source: "mongodb" };
   }
-  return { items: products, source: "mock" };
+  return {
+    items: products.map((product) => ({
+      ...product,
+      stockQuantity: mockInventory.get(product.id) ?? 0,
+    })),
+    source: "mock",
+  };
 }
 
 export async function searchProducts(query: string): Promise<{ items: Product[]; source: "elasticsearch" | "mongodb" | "mock" }> {

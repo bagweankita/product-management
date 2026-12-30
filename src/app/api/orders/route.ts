@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "crypto";
+import type { Product } from "@/lib/catalog";
 import { getDatabase } from "@/lib/mongodb";
 import { sendPushToTokens } from "@/lib/push";
-import { getAllProducts } from "@/lib/search";
+import { decrementMockProductStock, getAllProducts } from "@/lib/search";
 import { getSessionUser } from "@/lib/auth";
 
 const memoryOrders: unknown[] = [];
@@ -85,7 +86,31 @@ export async function POST(request: NextRequest) {
     const db = await getDatabase();
     let push: Awaited<ReturnType<typeof sendPushToTokens>> | { mode: "mock"; sent: 0; reason: string };
     if (db) {
-      await db.collection("orders").insertOne(order);
+      const inventory = await db.collection<Product>("products").updateOne(
+        { id: product.id, stockQuantity: { $gt: 0 } },
+        { $inc: { stockQuantity: -1 } },
+      );
+      if (inventory.modifiedCount !== 1) {
+        return NextResponse.json({ error: "This product is out of stock" }, { status: 409 });
+      }
+
+      try {
+        await db.collection("orders").insertOne(order);
+      } catch (error) {
+        try {
+          const restored = await db.collection<Product>("products").updateOne(
+            { id: product.id },
+            { $inc: { stockQuantity: 1 } },
+          );
+          if (restored.modifiedCount !== 1) {
+            console.error("Failed to restore product inventory after order save failed");
+          }
+        } catch (restoreError) {
+          console.error("Failed to restore product inventory after order save failed", restoreError);
+        }
+        throw error;
+      }
+
       const tokens = await db.collection("device_tokens").distinct("token");
       try {
         push = await sendPushToTokens(tokens.filter((token): token is string => typeof token === "string"), {
@@ -98,6 +123,9 @@ export async function POST(request: NextRequest) {
         push = { mode: "mock", sent: 0, reason: "Push notification delivery failed" };
       }
     } else {
+      if (!decrementMockProductStock(product.id)) {
+        return NextResponse.json({ error: "This product is out of stock" }, { status: 409 });
+      }
       memoryOrders.push(order);
       push = { mode: "mock", sent: 0, reason: "MongoDB is not configured" };
     }

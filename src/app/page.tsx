@@ -2,11 +2,14 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 type Product = { id: string; name: string; description: string; price: number; category: string; image: string };
 type User = { id: string; name: string; email: string };
 
 export default function Home() {
+  const router = useRouter();
   const [products, setProducts] = useState<Product[]>([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
@@ -59,7 +62,7 @@ export default function Home() {
 
   function startCheckout(product: Product) {
     if (!user) {
-      window.location.href = "/login";
+      router.push("/login");
       return;
     }
     setSelected(product);
@@ -128,8 +131,20 @@ export default function Home() {
         ) : (
           <div className="grid">{products.map((product) => (
             <article className="card" key={product.id}>
-              <div className="imageWrap"><Image src={product.image} alt={product.name} width={900} height={700} sizes="(max-width: 620px) 100vw, (max-width: 900px) 50vw, 33vw" /><span>{product.category}</span></div>
-              <div className="cardBody"><h3>{product.name}</h3><p>{product.description}</p><div className="cardFooter"><strong>${product.price.toFixed(2)}</strong><button onClick={() => startCheckout(product)}>Buy now <span>→</span></button></div></div>
+              <Link className="imageLink" href={`/products/${product.id}`} aria-label={`View ${product.name}`}>
+                <div className="imageWrap"><Image src={product.image} alt={product.name} width={900} height={700} sizes="(max-width: 620px) 100vw, (max-width: 900px) 50vw, 33vw" /><span>{product.category}</span></div>
+              </Link>
+              <div className="cardBody">
+                <Link className="cardTitle" href={`/products/${product.id}`}><h3>{product.name}</h3></Link>
+                <p>{product.description}</p>
+                <div className="cardFooter">
+                  <strong>${product.price.toFixed(2)}</strong>
+                  <div className="cardActions">
+                    <Link href={`/products/${product.id}`}>Details</Link>
+                    <button onClick={() => startCheckout(product)}>Buy now <span>→</span></button>
+                  </div>
+                </div>
+              </div>
             </article>
           ))}</div>
         )}

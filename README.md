@@ -74,6 +74,7 @@ For Vercel, add `MONGODB_URI` and `MONGODB_DB_NAME` in **Project Settings → En
 | `/login` | Sign in to an existing account |
 | `/account` | View and update profile details, change password, sign out, or delete the account |
 | `/orders` | Signed-in user's order history, with search, refresh, and summary metrics |
+| `/products/[id]` | Product detail page with gallery, price, purchase action, and related products |
 
 ## API
 
